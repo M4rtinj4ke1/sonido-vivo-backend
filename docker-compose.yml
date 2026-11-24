@@ -1,0 +1,66 @@
+# Levanta MySQL + los 3 microservicios:  docker compose up --build
+# Swagger: http://localhost:8081/swagger-ui.html | :8082 | :8083
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD:-root}"]
+      interval: 10s
+      retries: 10
+
+  ms-usuarios:
+    build: ./ms-usuarios
+    ports:
+      - "8081:8081"
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/db_usuarios?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      JWT_SECRET: ${JWT_SECRET:-sonido-vivo-clave-secreta-de-desarrollo-cambiar-en-produccion-2026}
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:3000}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  ms-productos:
+    build: ./ms-productos
+    ports:
+      - "8082:8082"
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/db_productos?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      JWT_SECRET: ${JWT_SECRET:-sonido-vivo-clave-secreta-de-desarrollo-cambiar-en-produccion-2026}
+      INTERNAL_KEY: ${INTERNAL_KEY:-clave-interna-sonido-vivo-dev}
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:3000}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  ms-pedidos:
+    build: ./ms-pedidos
+    ports:
+      - "8083:8083"
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/db_pedidos?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      JWT_SECRET: ${JWT_SECRET:-sonido-vivo-clave-secreta-de-desarrollo-cambiar-en-produccion-2026}
+      INTERNAL_KEY: ${INTERNAL_KEY:-clave-interna-sonido-vivo-dev}
+      PRODUCTOS_URL: http://ms-productos:8082
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:3000}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      ms-productos:
+        condition: service_started
+
+volumes:
+  mysql_data:
