@@ -931,7 +931,37 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('solo los míos', () => pm.response.json().forEach(p => pm.expect(p.cliente.correo).to.eql('cliente@gmail.com')));"
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('solo los pedidos de este cliente (RUN del token)', () => pm.response.json().forEach(p => pm.expect(p.cliente.run).to.eql('187654327')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cliente intenta ver un pedido de otro cliente (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{pedidos}}/api/v1/pedidos/20260912",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403: la boleta 20260912 es de otra clienta', () => pm.response.to.have.status(403));"
                 ]
               }
             }

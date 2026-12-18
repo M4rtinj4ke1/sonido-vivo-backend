@@ -25,7 +25,7 @@ cada uno con su base de datos MySQL:
 
 ```
 ROL (id PK, nombre UQ, descripcion)
-USUARIO (id PK, run UQ, nombre, apellidos, correo UQ, clave_hash, telefono, region, comuna,
+USUARIO (id PK, run UQ, nombre, apellidos, correo UQ, clave_hash, telefono, fecha_nacimiento, region, comuna,
          direccion, activo, fecha_creacion, rol_id FK -> ROL)
 REFRESH_TOKEN (id PK, token_hash UQ, usuario_id FK -> USUARIO, expira_en, revocado, creado_en)
 
@@ -34,7 +34,7 @@ PRODUCTO (id PK, codigo UQ, nombre, marca, precio, stock, stock_critico, descuen
           descripcion, imagen, version, categoria_id FK -> CATEGORIA)
 
 BOLETA (id PK, numero UQ, fecha, estado, estado_envio, medio_pago, motivo, tipo_entrega,
-        cliente_run, cliente_correo, cliente_nombre, cliente_apellidos,
+        cliente_run (NOT NULL, índice -> USUARIO.run), cliente_correo, cliente_nombre, cliente_apellidos,
         calle, departamento, region, comuna, indicaciones, total)
 DETALLE_BOLETA (id PK, boleta_id FK -> BOLETA, producto_codigo, producto_nombre,
                 precio_unitario, cantidad)
@@ -45,7 +45,8 @@ Decisiones de diseño (3FN):
 - La categoría es una tabla aparte: al renombrarla los productos no se tocan.
 - Se siguen los nombres del modelo propuesto en la pauta (USUARIO, BOLETA, DETALLE_BOLETA, PRODUCTO, CATEGORIA), más la tabla ROL.
 - `DETALLE_BOLETA` guarda nombre y precio **al momento de la compra**, como una boleta: si mañana cambia el precio, el pedido histórico no cambia.
-- La boleta referencia al cliente (línea punteada USUARIO → BOLETA del modelo) por RUN/correo porque los usuarios viven en otro microservicio (otra base de datos); no hay FK entre bases.
+- **Relación USUARIO → BOLETA:** cada boleta pertenece a un cliente registrado mediante `cliente_run` (obligatorio). Se usa el RUN porque es único y no cambia (el correo sí puede editarse). Como los usuarios viven en otro microservicio no hay FK física entre bases: el RUN se toma siempre del token firmado al comprar, nunca del cuerpo de la petición.
+- **Cada perfil ve solo sus pedidos:** `GET /pedidos/mios` filtra por el RUN del token y `GET /pedidos/{numero}` responde 403 si la boleta es de otro cliente. Administrador y Vendedor ven todas; en el detalle de un usuario el admin ve solo el historial de ese cliente (`GET /pedidos?run=`).
 - `producto.version` (bloqueo optimista) y `SELECT ... FOR UPDATE` al descontar stock evitan que dos ventas usen la misma última unidad (problema 3.3 del caso).
 
 ## 3. Lógica de negocio
@@ -55,7 +56,7 @@ Decisiones de diseño (3FN):
 | Catálogo desactualizado | `GET /productos` es público y se lee directo de MySQL |
 | Venta de productos sin existencia / dos vendedores venden lo mismo | `ms-pedidos` → `ms-productos /internal/stock/reservar`: bloquea las filas y descuenta todo o nada; si no alcanza, el pedido queda **Rechazada** con el motivo |
 | Stock se actualiza tarde | El stock se descuenta en la misma operación de la compra |
-| Sin historial por cliente | `GET /pedidos/mios` y detalle de usuario en el panel |
+| Sin historial por cliente | `GET /pedidos/mios` (por RUN del token) y detalle de usuario en el panel con solo sus compras |
 | El dueño no tiene resumen de ventas | `GET /pedidos/resumen?desde&hasta` y vista Reportes |
 | Seguimiento del pedido | Estados En preparación → Despachado → Entregado (no se retrocede) |
 

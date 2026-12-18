@@ -82,6 +82,11 @@ Para probar rutas privadas: `POST /api/v1/auth/login` en ms-usuarios → copiar 
 | Administrador | admin@duoc.cl | admin1 |
 | Vendedor | vendedor@duoc.cl | venta1 |
 | Cliente | cliente@gmail.com | cliente1 |
+| Cliente | camila.rojas@gmail.com | camila1 |
+| Cliente | diego.munoz@duoc.cl | diego1 |
+| Cliente | vale.perez@gmail.com | vale1 |
+
+Todo pedido pertenece a un cliente registrado (columna `cliente_run`). Cada cliente ve **solo sus pedidos**: entra con dos clientes distintos y compara "Mi cuenta".
 
 ## Seguridad (JWT + roles)
 
