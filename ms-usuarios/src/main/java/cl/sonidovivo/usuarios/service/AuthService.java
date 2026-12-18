@@ -54,7 +54,7 @@ public class AuthService {
     @Transactional
     public AuthResponse registrar(RegistroRequest req) {
         UsuarioRequest datos = new UsuarioRequest(req.run(), req.nombre(), req.apellidos(), req.correo(), req.clave(),
-                req.telefono(), req.region(), req.comuna(), req.direccion(), Roles.CLIENTE, true);
+                req.telefono(), req.region(), req.comuna(), req.direccion(), Roles.CLIENTE, true, req.fechaNacimiento());
         Usuario creado = usuarioService.crearEntidad(datos);
         return respuesta(creado);
     }

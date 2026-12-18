@@ -79,6 +79,7 @@ public class UsuarioService {
         u.setRol(buscarRol(req.tipoUsuario()));
         u.setActivo(req.activo() == null || req.activo());
         copiarDatos(u, req.nombre(), req.apellidos(), req.telefono(), req.region(), req.comuna(), req.direccion());
+        u.setFechaNacimiento(req.fechaNacimiento());
         return usuarios.save(u);
     }
 
@@ -110,6 +111,7 @@ public class UsuarioService {
         u.setRol(nuevoRol);
         u.setActivo(nuevoActivo);
         copiarDatos(u, req.nombre(), req.apellidos(), req.telefono(), req.region(), req.comuna(), req.direccion());
+        u.setFechaNacimiento(req.fechaNacimiento());
         return UsuarioDTO.de(u);
     }
 

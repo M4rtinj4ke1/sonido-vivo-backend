@@ -2,8 +2,11 @@ package cl.sonidovivo.usuarios.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.time.LocalDate;
 
 /** DTOs del flujo de autenticación. */
 public final class AuthDtos {
@@ -29,7 +32,8 @@ public final class AuthDtos {
             @Pattern(regexp = "^$|^\\+?[\\d\\s]{8,15}$", message = "Teléfono no válido.") String telefono,
             @NotBlank(message = "Selecciona región y comuna.") String region,
             @NotBlank(message = "Selecciona región y comuna.") String comuna,
-            @NotBlank(message = "La dirección es requerida.") @Size(max = 300, message = "Máximo 300 caracteres.") String direccion) {
+            @NotBlank(message = "La dirección es requerida.") @Size(max = 300, message = "Máximo 300 caracteres.") String direccion,
+            @Past(message = "La fecha de nacimiento debe ser anterior a hoy.") LocalDate fechaNacimiento) {
     }
 
     /**

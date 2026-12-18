@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /** Tabla USUARIO. Cada usuario tiene un rol (FK a ROL) y la clave guardada como hash BCrypt. */
@@ -48,6 +49,10 @@ public class Usuario {
 
     @Column(length = 300)
     private String direccion;
+
+    /** Opcional (Anexo 1). */
+    @Column(name = "fecha_nacimiento")
+    private LocalDate fechaNacimiento;
 
     @Column(nullable = false)
     private boolean activo = true;
@@ -159,4 +164,7 @@ public class Usuario {
     public LocalDateTime getFechaCreacion() {
         return fechaCreacion;
     }
+
+    public LocalDate getFechaNacimiento() { return fechaNacimiento; }
+    public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
 }

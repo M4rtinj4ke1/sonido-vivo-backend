@@ -39,19 +39,25 @@ public class DatosIniciales implements CommandLineRunner {
             roles.save(new Rol(Roles.VENDEDOR, "Visualiza productos y órdenes (solo lectura)"));
             roles.save(new Rol(Roles.CLIENTE, "Compra en la tienda y ve sus propios pedidos"));
         }
-        if (usuarios.count() == 0) {
-            crear("156782343", "Administrador", "Sistema", "admin@duoc.cl", "admin1",
-                    "Casa Matriz Sonido Vivo", Roles.ADMINISTRADOR);
-            crear("172345670", "Vendedor", "Tienda", "vendedor@duoc.cl", "venta1",
-                    "Tienda Sonido Vivo", Roles.VENDEDOR);
-            crear("187654327", "Cliente", "Demo", "cliente@gmail.com", "cliente1",
-                    "Av. Siempre Viva 123", Roles.CLIENTE);
-            log.info("Usuarios de prueba creados: admin@duoc.cl / vendedor@duoc.cl / cliente@gmail.com");
-        }
+        // Cada usuario se crea solo si no existe (por RUN o correo), así una base ya creada también recibe los nuevos.
+        crear("156782343", "Administrador", "Sistema", "admin@duoc.cl", "admin1",
+                "Casa Matriz Sonido Vivo", "Región de Valparaíso", "Viña del Mar", Roles.ADMINISTRADOR);
+        crear("172345670", "Vendedor", "Tienda", "vendedor@duoc.cl", "venta1",
+                "Tienda Sonido Vivo", "Región de Valparaíso", "Viña del Mar", Roles.VENDEDOR);
+        crear("187654327", "Cliente", "Demo", "cliente@gmail.com", "cliente1",
+                "Av. Siempre Viva 123", "Región de Valparaíso", "Viña del Mar", Roles.CLIENTE);
+        // Clientes dueños de los pedidos de ejemplo de ms-pedidos (todo pedido pertenece a un cliente registrado)
+        crear("203456786", "Camila", "Rojas Soto", "camila.rojas@gmail.com", "camila1",
+                "Los Aromos 455", "Región Metropolitana de Santiago", "Ñuñoa", Roles.CLIENTE);
+        crear("198765430", "Diego", "Muñoz", "diego.munoz@duoc.cl", "diego1",
+                "Calle Prat 89", "Región del Biobío", "Concepción", Roles.CLIENTE);
+        crear("21456789K", "Valentina", "Pérez", "vale.perez@gmail.com", "vale1",
+                "Av. Alemania 1020", "Región de la Araucanía", "Temuco", Roles.CLIENTE);
     }
 
     private void crear(String run, String nombre, String apellidos, String correo, String clave, String direccion,
-                       String rol) {
+                       String region, String comuna, String rol) {
+        if (usuarios.existsByRun(run) || usuarios.existsByCorreoIgnoreCase(correo)) return;
         Usuario u = new Usuario();
         u.setRun(run);
         u.setNombre(nombre);
@@ -59,11 +65,12 @@ public class DatosIniciales implements CommandLineRunner {
         u.setCorreo(correo);
         u.setClaveHash(encoder.encode(clave));
         u.setTelefono("");
-        u.setRegion("Región de Valparaíso");
-        u.setComuna("Viña del Mar");
+        u.setRegion(region);
+        u.setComuna(comuna);
         u.setDireccion(direccion);
         u.setActivo(true);
         u.setRol(roles.findByNombre(rol).orElseThrow());
         usuarios.save(u);
+        log.info("Usuario de prueba creado: {} ({})", correo, rol);
     }
 }

@@ -3,8 +3,11 @@ package cl.sonidovivo.usuarios.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+
+import java.time.LocalDate;
 
 /** DTOs de administración de usuarios y perfil propio. */
 public final class UsuarioDtos {
@@ -27,7 +30,8 @@ public final class UsuarioDtos {
             @NotBlank(message = "Selecciona región y comuna.") String comuna,
             @NotBlank(message = "La dirección es requerida.") @Size(max = 300, message = "Máximo 300 caracteres.") String direccion,
             @NotBlank(message = "El tipo de usuario es requerido.") String tipoUsuario,
-            Boolean activo) {
+            Boolean activo,
+            @Past(message = "La fecha de nacimiento debe ser anterior a hoy.") LocalDate fechaNacimiento) {
     }
 
     /** El usuario con sesión edita sus propios datos (no puede cambiar su rol ni su correo). */

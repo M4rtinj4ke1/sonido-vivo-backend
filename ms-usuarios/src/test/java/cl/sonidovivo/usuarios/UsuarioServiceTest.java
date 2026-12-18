@@ -42,7 +42,7 @@ class UsuarioServiceTest {
 
     private UsuarioRequest request(String run, String correo, String clave, String rol) {
         return new UsuarioRequest(run, "Ana", "Pérez", correo, clave, "", "Región de Valparaíso", "Viña del Mar",
-                "Calle 1", rol, true);
+                "Calle 1", rol, true, null);
     }
 
     @Test
