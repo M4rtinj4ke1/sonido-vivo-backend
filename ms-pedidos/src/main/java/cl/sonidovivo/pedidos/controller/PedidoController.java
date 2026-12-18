@@ -62,9 +62,9 @@ public class PedidoController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMINISTRADOR','VENDEDOR')")
-    @Operation(summary = "Listar todos los pedidos", description = "Filtro opcional por correo del cliente.")
-    public List<PedidoDTO> listar(@RequestParam(required = false) String correo) {
-        return service.listar(correo);
+    @Operation(summary = "Listar todos los pedidos", description = "Filtro opcional por RUN del cliente (historial de un usuario).")
+    public List<PedidoDTO> listar(@RequestParam(required = false) String run) {
+        return service.listar(run);
     }
 
     @GetMapping("/resumen")

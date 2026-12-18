@@ -95,16 +95,49 @@ class PedidoServiceTest {
         assertEquals("Entregado", service.cambiarEstadoEnvio(1L, "Entregado").estadoEnvio());
     }
 
-    @Test
-    void clienteNoPuedeVerPedidoAjeno() {
+    private Pedido pedidoDe(String run, String correo) {
         Pedido p = new Pedido();
         p.setNumero(2L);
         p.setFecha(LocalDateTime.now());
         p.setEstado(EstadosPedido.PAGADA);
-        p.setClienteCorreo("otra@gmail.com");
+        p.setClienteRun(run);
+        p.setClienteCorreo(correo);
         p.setClienteNombre("Otra");
         p.setClienteApellidos("Persona");
-        when(pedidos.findByNumero(2L)).thenReturn(Optional.of(p));
+        return p;
+    }
+
+    @Test
+    void clienteNoPuedeVerPedidoAjeno() {
+        when(pedidos.findByNumero(2L)).thenReturn(Optional.of(pedidoDe("203456786", "camila.rojas@gmail.com")));
         assertThrows(Excepciones.Prohibido.class, () -> service.obtener(2L, cliente));
+    }
+
+    @Test
+    void clienteVeSuPedidoAunqueHayaCambiadoSuCorreo() {
+        // El dueño se identifica por RUN: si el correo cambió, el pedido sigue siendo suyo
+        when(pedidos.findByNumero(2L)).thenReturn(Optional.of(pedidoDe("187654327", "correo.antiguo@gmail.com")));
+        assertEquals(2L, service.obtener(2L, cliente).numero());
+    }
+
+    @Test
+    void misPedidosSeBuscanPorElRunDelToken() {
+        when(pedidos.findByClienteRunOrderByFechaDesc("187654327")).thenReturn(List.of(pedidoDe("187654327", "cliente@gmail.com")));
+        assertEquals(1, service.mios(cliente).size());
+        verify(pedidos).findByClienteRunOrderByFechaDesc("187654327");
+    }
+
+    @Test
+    void vendedorPuedeVerPedidosDeCualquierCliente() {
+        UsuarioAutenticado vendedor = new UsuarioAutenticado("vendedor@duoc.cl", "172345670", "Vendedor", "Vendedor");
+        when(pedidos.findByNumero(2L)).thenReturn(Optional.of(pedidoDe("203456786", "camila.rojas@gmail.com")));
+        assertEquals(2L, service.obtener(2L, vendedor).numero());
+    }
+
+    @Test
+    void noSeCreaPedidoSinClienteIdentificado() {
+        UsuarioAutenticado sinRun = new UsuarioAutenticado("cliente@gmail.com", null, "Cliente", "Cliente");
+        assertThrows(Excepciones.Prohibido.class, () -> service.crear(request(false), sinRun));
+        verify(pedidos, never()).save(any(Pedido.class));
     }
 }

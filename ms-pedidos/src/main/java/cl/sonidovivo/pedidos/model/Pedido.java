@@ -6,6 +6,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
@@ -20,7 +21,9 @@ import java.util.List;
  * como datos de entrega de ESTE pedido.
  */
 @Entity
-@Table(name = "boleta") // nombre de la tabla según el modelo propuesto en la pauta (BOLETA)
+// Nombre de la tabla según el modelo propuesto en la pauta (BOLETA).
+// cliente_run es la relación USUARIO -> BOLETA: identifica al cliente dueño del pedido.
+@Table(name = "boleta", indexes = @Index(name = "idx_boleta_cliente_run", columnList = "cliente_run"))
 public class Pedido {
 
     @Id
@@ -50,7 +53,8 @@ public class Pedido {
     @Column(name = "tipo_entrega", nullable = false, length = 30)
     private String tipoEntrega;
 
-    @Column(name = "cliente_run", length = 9)
+    /** RUN del cliente dueño del pedido (usuario de ms-usuarios). No cambia aunque el cliente edite su correo. */
+    @Column(name = "cliente_run", nullable = false, length = 9)
     private String clienteRun;
 
     @Column(name = "cliente_correo", nullable = false, length = 100)

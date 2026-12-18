@@ -48,6 +48,10 @@ public class PedidoService {
 
     @Transactional
     public PedidoDTO crear(CrearPedidoRequest req, UsuarioAutenticado cliente) {
+        // El dueño del pedido es siempre el cliente del token (no se acepta un RUN enviado en el cuerpo)
+        if (cliente.run() == null || cliente.run().isBlank()) {
+            throw new Excepciones.Prohibido("Tu sesión no identifica a un cliente. Vuelve a iniciar sesión.");
+        }
         validarEntrega(req);
         List<ItemCantidad> items = req.items().stream().map(i -> new ItemCantidad(i.codigo(), i.cantidad())).toList();
 
@@ -88,26 +92,31 @@ public class PedidoService {
     }
 
     @Transactional(readOnly = true)
-    public List<PedidoDTO> listar(String correo) {
-        List<Pedido> lista = (correo == null || correo.isBlank())
+    public List<PedidoDTO> listar(String run) {
+        List<Pedido> lista = (run == null || run.isBlank())
                 ? pedidos.findAllByOrderByFechaDesc()
-                : pedidos.findByClienteCorreoIgnoreCaseOrderByFechaDesc(correo.trim());
+                : pedidos.findByClienteRunOrderByFechaDesc(run.trim().toUpperCase());
         return lista.stream().map(PedidoDTO::de).toList();
     }
 
     @Transactional(readOnly = true)
     public List<PedidoDTO> mios(UsuarioAutenticado actual) {
-        return pedidos.findByClienteCorreoIgnoreCaseOrderByFechaDesc(actual.correo()).stream().map(PedidoDTO::de).toList();
+        // El RUN viene del token firmado: el cliente no puede pedir los pedidos de otro
+        return pedidos.findByClienteRunOrderByFechaDesc(actual.run()).stream().map(PedidoDTO::de).toList();
     }
 
-    /** Un cliente solo puede ver sus propios pedidos. */
+    /** Un cliente solo puede ver sus propios pedidos (Administrador y Vendedor ven todos). */
     @Transactional(readOnly = true)
     public PedidoDTO obtener(Long numero, UsuarioAutenticado actual) {
         Pedido p = buscar(numero);
-        if (!actual.esPersonal() && !p.getClienteCorreo().equalsIgnoreCase(actual.correo())) {
+        if (!actual.esPersonal() && !esDueno(p, actual)) {
             throw new Excepciones.Prohibido("No puedes ver pedidos de otros clientes.");
         }
         return PedidoDTO.de(p);
+    }
+
+    private static boolean esDueno(Pedido p, UsuarioAutenticado actual) {
+        return p.getClienteRun() != null && p.getClienteRun().equalsIgnoreCase(actual.run());
     }
 
     @Transactional

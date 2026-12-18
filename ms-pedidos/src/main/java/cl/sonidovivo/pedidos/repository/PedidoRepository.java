@@ -14,8 +14,12 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     @EntityGraph(attributePaths = "detalles")
     List<Pedido> findAllByOrderByFechaDesc();
 
+    /** Pedidos de un cliente. Se busca por RUN porque no cambia (el correo sí puede editarse). */
     @EntityGraph(attributePaths = "detalles")
-    List<Pedido> findByClienteCorreoIgnoreCaseOrderByFechaDesc(String correo);
+    List<Pedido> findByClienteRunOrderByFechaDesc(String run);
+
+    /** Pedidos antiguos sin dueño (para asociarlos a su cliente al iniciar). */
+    List<Pedido> findByClienteRunIsNull();
 
     @EntityGraph(attributePaths = "detalles")
     List<Pedido> findByFechaBetweenOrderByFechaDesc(LocalDateTime desde, LocalDateTime hasta);
